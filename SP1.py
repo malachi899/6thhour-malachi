@@ -80,28 +80,93 @@ enemyDict = {
         "Damage" : random.randint(1,10) + random.randint(1,10) + random.randint(1,8) + 4
     },
 }
-
+choice = input("Choose a character (Laezel, Shadowheart, Gale, Astarion): ")
+character = partyDict[choice]
+print(character)
+enemyChoice = input("Choose an enemy (Goblin, Orc, Troll, Mindflayer, Dragon): ")
+enemy = enemyDict[enemyChoice]
+print(enemy)
 #Combat consists of these steps:
 
 #1. Rolling for 'initiative' to see who goes first. This is determined by rolling a
 #20-sided die (d20) and adding their initiative modifier (If the roll is the same,
 #assume the hero goes first).
 heroroll = random.randint(1,20)
-enmroll = random.randint(1,20)
-print(heroroll)
-print(enmroll)
-if heroroll >= enmroll:
-    print("Hero attacks first")
+enemyroll = random.randint(1,20)
+print("Hero rolled:", heroroll)
+print("Enemy rolled:", enemyroll)
+if heroroll >= enemyroll:
+    turn = "hero"
 else:
-    print("Enemy attacks first")
+    turn = "enemy"
+print(turn, "attacks")
 # 2. Rolling to attack. This is determined by rolling a 20-sided die (d20) and adding their
 # attack modifier. The attack hits if it matches or is higher than the target's Armor Class (AC).
 # If the d20 rolled to attack is an unmodified ("natural") 20, the attack automatically hits and
 # the character deals double damage. If the d20 rolled to attack is an unmodified ("natural") 1,
 # the attack automatically misses
+while character["HP"] > 0 and enemy["HP"] > 0:
+    d20 = random.randint(1,20)
+    if turn == "hero":
+        attackroll = d20 + character["AtkMod"]
+        print("Hero attack roll:", attackroll)
 
+        if d20 == 20:
+            print("Crit hit!")
+            print("Damage:", character["Damage"] * 2)
+
+        elif d20 == 1:
+            print("miss")
+
+        elif attackroll >= enemy["AC"]:
+            print("Hero hits")
+            print("Damage:", character["Damage"])
+
+        else:
+            print("Hero misses")
+
+    else:
+        attackroll = d20 + enemy["AtkMod"]
+        print("Enemy attack roll:", attackroll)
+
+        if d20 == 20:
+            print("Crit hit!")
+            print("Damage:", enemy["Damage"] * 2)
+
+        elif d20 == 1:
+            print("miss")
+
+        elif attackroll >= character["AC"]:
+            print("Enemy hits")
+            print("Damage:", enemy["Damage"])
+
+        else:
+            print("Enemy misses")
 # 3. If the attack hits, roll damage and subtract it from the target's hit points.
-
+    if turn == "hero":
+        if d20 == 20:
+            enemy["HP"] -= character["Damage"] * 2
+        elif d20 != 1 and attackroll >= enemy["AC"]:
+            enemy["HP"] -= character["Damage"]
+            enemy["HP"] = max(0, enemy["HP"])
+    else:
+        if d20 == 20:
+            character["HP"] -= enemy["Damage"] * 2
+        elif d20 != 1 and attackroll >= character["AC"]:
+            character["HP"] -= enemy["Damage"]
+            character["HP"] = max(0, character["HP"])
 # 4. The second in initiative rolls to attack (and rolls damage) afterwards.
+    if turn == "hero":
+        turn = "enemy"
+    else:
+        turn = "hero"
+
 
 # 5. Repeat steps 2-5 until one of the characters is dead.
+if character["HP"] <= 0:
+    print("Hero is dead!")
+elif enemy["HP"] <= 0:
+    print("Enemy is dead!")
+    print("Hero HP:", character["HP"])
+    print("Enemy HP:", enemy["HP"])
+
