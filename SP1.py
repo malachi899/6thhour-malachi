@@ -160,8 +160,6 @@ while character["HP"] > 0 and enemy["HP"] > 0:
         turn = "enemy"
     else:
         turn = "hero"
-
-
 # 5. Repeat steps 2-5 until one of the characters is dead.
 if character["HP"] <= 0:
     print("Hero is dead!")
