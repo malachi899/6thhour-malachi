@@ -1,4 +1,4 @@
-#Name:
+#Name: Malachi
 #Class: 6th Hour
 #Assignment: Semester Project 1
 
